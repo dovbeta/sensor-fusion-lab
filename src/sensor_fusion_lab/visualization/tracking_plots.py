@@ -32,7 +32,7 @@ def _axes(fig: go.Figure, title: str, ranges: tuple | None, height: int = 600) -
     # Fixed right margin with the legend inside it, always shown: side-by-side
     # figures then get the same plot area and therefore the same scale.
     fig.update_layout(title=title, xaxis_title="x, east [m]", yaxis_title="y, north [m]", hovermode="closest",
-                      height=height, margin=dict(l=10, r=LEGEND_WIDTH_PX, t=50, b=10, autoexpand=False),
+                      height=height, margin=dict(l=60, r=LEGEND_WIDTH_PX, t=50, b=55, autoexpand=False),
                       showlegend=True, legend=dict(x=1.02, xanchor="left", y=1, yanchor="top"))
     if ranges:
         fig.update_xaxes(range=ranges[0])
@@ -109,7 +109,8 @@ def tracks_figure(gt: GroundTruth, states: pd.DataFrame, *, show_truth: bool = T
             if mask.any():
                 fig.add_trace(go.Scatter(
                     x=group["x"][mask], y=group["y"][mask], mode="markers", showlegend=False, legendgroup=track_id,
-                    marker=dict(color=color, symbol=symbol, size=5 if symbol == "circle" else 8, line=dict(width=1.5)),
+                    marker=dict(color=color, symbol=symbol, size=5 if symbol == "circle" else 8,
+                                line=dict(width=0.5, color="white") if symbol == "circle" else dict(width=1.5, color=color)),
                     customdata=custom[mask], hovertemplate=f"{label}<br>" + hover,
                 ))
         if ellipse_sigma > 0:
