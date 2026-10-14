@@ -219,7 +219,7 @@ def page_links(at: AppTest) -> list[str]:
         ("app_pages/03_tracking.py",
          ["← Phase 2 — Sensor Simulation", "Phase 4 — Data Association →"]),
         ("app_pages/07_experiments.py",
-         ["← Phase 6 — Evaluation (not implemented yet)", "Phase 7 — RTSP and Computer Vision (not implemented yet) →"]),
+         ["← Phase 6 — Evaluation", "Phase 7 — RTSP and Computer Vision (not implemented yet) →"]),
     ],
 )
 def test_previous_next_links(path, expected):
@@ -308,3 +308,33 @@ def test_phase5_run_end_to_end(isolated_artifacts):
     button(history, "Check reproducibility").click().run()
     assert not history.exception, history.exception
     assert any("Reproduced exactly" in s.value for s in history.success)
+
+
+def test_phase6_study_end_to_end(isolated_artifacts):
+    phase1 = page("app_pages/01_ground_truth.py").run()
+    button(phase1, "Run Experiment").click().run()
+    phase2 = page("app_pages/02_sensor_simulation.py").run()
+    button(phase2, "Run Experiment").click().run()
+
+    at = page("app_pages/06_evaluation.py").run()
+    assert not at.exception, at.exception
+    at.number_input(key="p6.w.seeds").set_value(2).run()
+    at.selectbox(key="p6.w.parameter").set_value("detection_probability").run()
+    assert at.session_state["p6.w.values"] == "0.5, 0.7, 0.9, 1.0"
+    at.text_input(key="p6.w.values").input("0.6, 1.0").run()
+    at.selectbox(key="p6.w.target").set_value("sensor-b").run()
+    button(at, "Run Experiment").click().run()
+    assert not at.exception, at.exception
+    assert not at.error, [e.value for e in at.error]
+    assert str(at.session_state["status:evaluation"]) == "completed"
+    study = at.session_state["p6.run"]
+    assert len(study.results) == 2 * 2 * 3
+    for metric in ("mota", "idf1", "mean_position_nees"):
+        at.selectbox(key=f"p6.view.metric.{study.record.experiment_id}").set_value(metric).run()
+        assert not at.exception, (metric, at.exception)
+
+
+def test_phase6_needs_two_sensors():
+    at = page("app_pages/06_evaluation.py").run()
+    assert not at.exception
+    assert any("at least two sensors" in w.value for w in at.warning)

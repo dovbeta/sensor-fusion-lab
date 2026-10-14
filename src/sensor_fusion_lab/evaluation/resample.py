@@ -21,26 +21,36 @@ import numpy as np
 import pandas as pd
 
 from sensor_fusion_lab.tracking import kalman
-from sensor_fusion_lab.tracking.tracker import COV_COLUMNS, STATE_COLUMNS, covariance_from_row
+from sensor_fusion_lab.tracking.tracker import COV_COLUMNS, STATE_COLUMNS
 
 
 def resample_states(states: pd.DataFrame, events: pd.DataFrame, times: np.ndarray, process_noise_q: float) -> pd.DataFrame:
+    times = np.asarray(times, float)
     ended = dict(zip(events["track_id"], events["ended_at"]))
+    index_pairs = [(i, j) for i in range(4) for j in range(i, 4)]
     rows = []
     for track_id, track in states.groupby("track_id", sort=False):
         track = track.sort_values("t", kind="stable").drop_duplicates("t", keep="last")
         t_states = track["t"].to_numpy(float)
         end = ended.get(track_id, math.nan)
         last = end if not (isinstance(end, float) and math.isnan(end)) else t_states[-1] + 1e-9
-        mask = (times >= t_states[0]) & (times < last)
-        for t in times[mask]:
-            k = int(np.searchsorted(t_states, t, side="right") - 1)
-            row = track.iloc[k]
-            x, P = kalman.predict(row[["x", "y", "vx", "vy"]].to_numpy(float), covariance_from_row(row),
-                                  float(t - t_states[k]), process_noise_q)
-            out = {"track_id": track_id, "t": float(t), "status": row["status"], "updated": False,
-                   "observation_id": None, "hits": int(row["hits"]), "x": x[0], "y": x[1], "vx": x[2], "vy": x[3],
-                   "nis": math.nan}
-            out.update({name: P[i, j] for name, (i, j) in zip(COV_COLUMNS, [(i, j) for i in range(4) for j in range(i, 4)])})
-            rows.append(out)
-    return pd.DataFrame(rows, columns=STATE_COLUMNS).sort_values(["t", "track_id"], kind="stable").reset_index(drop=True)
+        grid = times[(times >= t_states[0]) & (times < last)]
+        if not len(grid):
+            continue
+        k = np.searchsorted(t_states, grid, side="right") - 1
+        x = track[["x", "y", "vx", "vy"]].to_numpy(float)
+        P = np.zeros((len(track), 4, 4))
+        for name, (i, j) in zip(COV_COLUMNS, index_pairs):
+            P[:, i, j] = P[:, j, i] = track[name].to_numpy(float)
+        status = track["status"].to_numpy(object)
+        hits = track["hits"].to_numpy(int)
+        for n, t in enumerate(grid):
+            # Same call as the tracker uses, so results are bit-identical to it.
+            xp, Pp = kalman.predict(x[k[n]], P[k[n]], float(t - t_states[k[n]]), process_noise_q)
+            row = {"track_id": track_id, "t": float(t), "status": status[k[n]], "updated": False,
+                   "observation_id": None, "hits": int(hits[k[n]]), "x": xp[0], "y": xp[1], "vx": xp[2],
+                   "vy": xp[3], "nis": math.nan}
+            row.update({name: Pp[i, j] for name, (i, j) in zip(COV_COLUMNS, index_pairs)})
+            rows.append(row)
+    out = pd.DataFrame(rows, columns=STATE_COLUMNS)
+    return out.sort_values(["t", "track_id"], kind="stable").reset_index(drop=True)

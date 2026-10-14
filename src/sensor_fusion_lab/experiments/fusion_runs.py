@@ -144,19 +144,26 @@ _TABLES = {
 }
 
 
-def _sensor_meta(sensor_record: ExperimentRecord, adapters: list[SensorAdapterConfig]) -> dict[str, dict]:
+def _sensor_meta(sensors: list[dict], adapters: list[SensorAdapterConfig]) -> dict[str, dict]:
+    """Published metadata per sensor: rate and effective reported σ."""
     scale = {a.sensor_id: a.covariance_scale for a in adapters}
     meta = {}
-    for s in sensor_record.config["sensors"]:
+    for s in sensors:
         reported = s["reported_std"] or s["noise_std"]
         meta[s["id"]] = {"rate_hz": s["rate_hz"], "sigma": max(reported) * math.sqrt(scale.get(s["id"], 1.0))}
     return meta
 
 
 def configurations(cfg: dict, sensor_record: ExperimentRecord) -> dict[str, FusionConfig]:
+    return configurations_for_sensors(cfg, sensor_record.config["sensors"])
+
+
+def configurations_for_sensors(cfg: dict, sensors: list[dict]) -> dict[str, FusionConfig]:
+    """Fused + single-sensor configurations for sensor dicts (as in a sensor
+    experiment's config), following ``cfg`` (adapters, timing, policy, ...)."""
     adapters = [SensorAdapterConfig(**a) for a in cfg["adapters"]]
     enabled = [a.sensor_id for a in adapters if a.enabled]
-    meta = _sensor_meta(sensor_record, adapters)
+    meta = _sensor_meta(sensors, adapters)
     policy = TrackerPolicy(**cfg["tracker_policy"])
     timing = TimeHandling(**cfg["timing"])
     copy_of = cfg.get("correlated_copy_of")

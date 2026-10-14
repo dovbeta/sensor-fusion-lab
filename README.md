@@ -7,8 +7,8 @@ Plotly, NumPy and pandas; runs locally in a Podman container or a Python virtual
 > Learning prototype. It does **not** claim to meet the NATO C-UAS Data Challenge
 > requirements; that can only be judged on the official dataset and evaluation methodology.
 
-**Status:** Phases 1-5 (Ground Truth, Sensor Simulation, Tracking, Data Association, Sensor
-Fusion) are implemented. Phases 6-8 appear in the navigation as *not implemented*.
+**Status:** Phases 1-6 (Ground Truth, Sensor Simulation, Tracking, Data Association, Sensor
+Fusion, Evaluation) are implemented. Phases 7-8 appear in the navigation as *not implemented*.
 
 ## Quick start (Podman)
 
@@ -96,6 +96,10 @@ artifacts/experiments/20261014-170000-association-1a2b3c/  (parent_id = a sensor
   experiment.json, config.yaml      shared tracker parameters, variants, per-variant metrics
   variants/<name>/...               states, events, decisions, candidates, predictions, evaluation/
 
+artifacts/experiments/20261014-190000-evaluation-7a8b9c/   (parent_id = a sensor experiment)
+  results.csv                       one row per (sweep value, seed, configuration) with all metrics
+  summary.csv, paired.csv           means / 95 % CIs, and fused-vs-best-single verdicts
+
 artifacts/experiments/20261014-180000-fusion-4d5e6f/       (parent_id = a sensor experiment)
   configurations/<fused | only-<sensor>>/...  states, events, decisions, candidates, stream, dropped,
                                               evaluation/ (grid matches, per object, per track, verdicts)
@@ -181,12 +185,15 @@ src/sensor_fusion_lab/     scientific code - never imports Streamlit
     timing.py              offline / reorder buffer (drop late) / naive time handling
     engine.py              centralized observation-level fusion: adapters -> timing -> one tracker
   evaluation/resample.py   every configuration's estimates on a common time grid (fair comparison)
+  evaluation/mot.py        GOSPA, CLEAR MOT (MOTA/MOTP), IDF1, MT/PT/ML, fragmentations, duplicates
+  evaluation/statistics.py means, 95 % confidence intervals, paired fused-vs-best-single verdicts
   evaluation/tracking.py   tracks vs ground truth: optimal matching, RMSE, NEES, coverage, switches
   evaluation/association.py  verdict for every association decision (answer key)
   experiments/sensor_runs.py  Phase 2 runner, loaders, reproducibility check
   experiments/tracking_runs.py  Phase 3 runner: tracker gets observations only, then evaluation
   experiments/association_runs.py  Phase 4 runner: several association variants on identical input
   experiments/fusion_runs.py  Phase 5 runner: fused vs each sensor alone, fixed parameter policy
+  experiments/evaluation_runs.py  Phase 6: Monte Carlo study over seeds x sweep x configurations
   visualization/           Plotly figure builders (pure functions)
 configs/scenarios/         preset scenarios (YAML)
 configs/sensors/           preset sensor suites (YAML)
@@ -328,6 +335,26 @@ sensor's covariance is scaled in its adapter (then 2.90 m, best of all).
 
 Not implemented: track-level fusion (explained on the page), out-of-sequence measurement
 processing (late data is dropped or buffered instead).
+
+## Evaluation (Phase 6)
+
+A *study* repeats the Phase 5 comparison (each sensor alone vs fused) over N seeds and, optionally, a
+sweep of one sensor parameter (noise scale or detection probability, for all or one sensor). The
+ground truth stays fixed; seeds are shared across sweep values (common random numbers).
+
+Metrics, all on the common time grid and with their blind spots explained on the page: GOSPA
+(p = 2, alpha = 2, cut-off c; split into localisation / missed / false), CLEAR MOT (MOTA, MOTP,
+ID switches with persistent matching), IDF1, mostly tracked / lost, fragmentations, duplicate
+tracks, plus RMSE, NEES, coverage and association accuracy from earlier phases.
+
+Claims are paired and conservative: per seed, fused minus the best single sensor (chosen per metric
+and setting); "fusion better / worse" only when the Student-t 95 % interval of the mean difference
+excludes zero. Many comparisons are made at once, so about 1 in 20 can look significant by chance.
+
+Measured (two_crossing + two_contrasting, 10 seeds): fused GOSPA 4.20 m vs 5.91 m for the best single
+sensor (significant); velocity RMSE not significantly different; with sensor A's noise x2, fused
+velocity RMSE is significantly *worse* than sensor B alone (2.52 vs 1.81 m/s), while position is
+still better.
 
 ## Reproducibility
 

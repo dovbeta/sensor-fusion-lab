@@ -6,6 +6,13 @@ from sensor_fusion_lab.experiments.association_runs import (
     load_association_run,
     run_association_experiment,
 )
+from sensor_fusion_lab.experiments.evaluation_runs import (
+    StudyRun,
+    check_study_reproduction,
+    load_study,
+    run_study,
+    study_config,
+)
 from sensor_fusion_lab.experiments.fusion_runs import (
     FusionRun,
     TrackerPolicy,
@@ -37,6 +44,11 @@ from sensor_fusion_lab.experiments.record import ExperimentRecord, RunStatus, co
 from sensor_fusion_lab.experiments.store import ExperimentStore
 
 __all__ = [
+    "StudyRun",
+    "check_study_reproduction",
+    "load_study",
+    "run_study",
+    "study_config",
     "FusionRun",
     "TrackerPolicy",
     "check_fusion_reproduction",

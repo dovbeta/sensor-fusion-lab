@@ -92,11 +92,14 @@ PHASES: list[Phase] = [
     ),
     Phase(
         "evaluation", "6", "Evaluation",
-        "Score tracks against ground truth: RMSE, continuity, false / missed / duplicate tracks, "
-        "identity switches, and parameter sweeps over noise and detection probability.",
-        ["experiments to compare", "metric settings", "sweep ranges"],
-        ["metric tables", "comparison plots"],
-        requires=["tracking"],
+        "Repeat the comparison A only / B only / A + B over many seeds and across noise or detection settings, "
+        "score it with established metrics (GOSPA, CLEAR MOT, IDF1) and report confidence intervals.",
+        ["sensor experiment (scenario + sensors)", "number of seeds", "sweep: noise scale or detection probability",
+         "fusion settings", "metric settings (match distance, GOSPA cut-off)"],
+        ["per-run metrics", "means with 95 % confidence intervals", "paired fused-vs-best-single verdicts",
+         "GOSPA decomposition"],
+        implemented=True,
+        requires=["sensors"],
     ),
     Phase(
         "rtsp_cv", "7", "RTSP and Computer Vision",

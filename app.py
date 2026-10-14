@@ -41,7 +41,7 @@ workflow = [
     phase_page("tracking", "🎯", "app_pages/03_tracking.py"),
     phase_page("association", "🔗", "app_pages/04_data_association.py"),
     phase_page("fusion", "🧩", "app_pages/05_sensor_fusion.py"),
-    phase_page("evaluation", "📊"),
+    phase_page("evaluation", "📊", "app_pages/06_evaluation.py"),
     NavItem(st.Page("app_pages/07_experiments.py", title="Experiments History", icon="🗂️", url_path="experiments")),
 ]
 later = [phase_page("rtsp_cv", "🎥"), phase_page("external_data", "📦")]

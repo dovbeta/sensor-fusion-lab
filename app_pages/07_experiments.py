@@ -11,8 +11,10 @@ from sensor_fusion_lab.experiments import (
     GroundTruthRun,
     check_association_reproduction,
     check_fusion_reproduction,
+    check_study_reproduction,
     load_association_run,
     load_fusion_run,
+    load_study,
     RunStatus,
     check_reproduction,
     check_sensor_reproduction,
@@ -159,6 +161,23 @@ def render() -> None:
         st.dataframe(fusion_table(record), hide_index=True)
         st.code(to_yaml(record.config), language="yaml")
 
+    def study_table(record: ExperimentRecord) -> pd.DataFrame:
+        study = load_study(store(), record.experiment_id)
+        return study.paired[["sweep_value", "metric", "best_single", "fused_mean", "best_single_mean", "diff_ci_low",
+                             "diff_ci_high", "verdict"]]
+
+    def inspect_study(record: ExperimentRecord) -> None:
+        b1, b2, _ = st.columns([1, 1, 2])
+        if b1.button("Check reproducibility", help="Re-runs the whole study - as slow as the original"):
+            with st.spinner("Re-running the study..."):
+                show_reproduction(check_study_reproduction(store(), record.experiment_id))
+        if b2.button("Open in Phase 6"):
+            S["p6.run"] = load_study(store(), record.experiment_id)
+            S[status_key("evaluation")] = RunStatus.COMPLETED
+            st.switch_page("app_pages/06_evaluation.py")
+        st.dataframe(study_table(record), hide_index=True)
+        st.code(to_yaml(record.config), language="yaml")
+
     def inspect_tracking(record: ExperimentRecord) -> None:
         run = load_tracking_run(store(), record.experiment_id)
         b1, b2, _ = st.columns([1, 1, 2])
@@ -178,7 +197,8 @@ def render() -> None:
     if record.status == RunStatus.COMPLETED:
         try:
             {"ground_truth": inspect_ground_truth, "sensors": inspect_sensors, "tracking": inspect_tracking,
-             "association": inspect_association, "fusion": inspect_fusion}.get(
+             "association": inspect_association, "fusion": inspect_fusion,
+             "evaluation": inspect_study}.get(
                 record.phase, lambda r: st.json(r.to_dict())
             )(record)
         except (OSError, KeyError, ValueError) as error:
@@ -242,6 +262,11 @@ def render() -> None:
         for column, (label, r) in zip((left, right), runs.items()):
             column.markdown(f"**{label}** — `{r.record.experiment_id}`")
             column.plotly_chart(sensor_map_figure(r.ground_truth, r.simulation), key=f"hist.map.{label}")
+    elif phase == "evaluation":
+        for label, rec in (("A", rec_a), ("B", rec_b)):
+            st.markdown(f"**{label}** — `{rec.experiment_id}` · sweep {rec.config['sweep']} · "
+                        f"{rec.config['seeds']['count']} seeds")
+            st.dataframe(study_table(rec), hide_index=True)
     elif phase == "fusion":
         for label, rec in (("A", rec_a), ("B", rec_b)):
             st.markdown(f"**{label}** — `{rec.experiment_id}` · timing {rec.config['timing']['mode']} · "
