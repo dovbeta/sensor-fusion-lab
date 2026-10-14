@@ -44,10 +44,9 @@ workflow = [
     phase_page("evaluation", "📊", "app_pages/06_evaluation.py"),
     NavItem(st.Page("app_pages/07_experiments.py", title="Experiments History", icon="🗂️", url_path="experiments")),
 ]
-later = [phase_page("rtsp_cv", "🎥"), phase_page("external_data", "📦")]
 
 current = st.navigation(
-    {"Learning workflow": [item.page for item in workflow], "Later": [item.page for item in later]}
+    {"Learning workflow": [item.page for item in workflow]}
 )
 try:
     current.run()
@@ -55,4 +54,4 @@ finally:
     # Drawn here rather than inside each page: pages end early with st.stop()
     # until they have results, and the links must be there anyway. (A stop
     # passes through this block, so the footer is still drawn.)
-    footer(workflow + later, current)
+    footer(workflow, current)

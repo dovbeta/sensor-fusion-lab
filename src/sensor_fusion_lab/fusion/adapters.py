@@ -14,9 +14,9 @@ the adapter here does only what can still be needed:
   checking its NEES in Phase 2. It changes what the engine *believes*, not
   the measurements.
 
-Later adapters (a camera in Phase 7, an external dataset in Phase 8) will do
-the heavy lifting here: pixel -> world transformation, unit conversion,
-clock correction - still outside the engine.
+Adapters for real sensors would do the heavy lifting here: pixel -> world
+transformation for a camera, unit conversion, clock correction - still
+outside the engine.
 """
 
 from __future__ import annotations

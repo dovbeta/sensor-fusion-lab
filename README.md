@@ -8,7 +8,7 @@ Plotly, NumPy and pandas; runs locally in a Podman container or a Python virtual
 > requirements; that can only be judged on the official dataset and evaluation methodology.
 
 **Status:** Phases 1-6 (Ground Truth, Sensor Simulation, Tracking, Data Association, Sensor
-Fusion, Evaluation) are implemented. Phases 7-8 appear in the navigation as *not implemented*.
+Fusion, Evaluation) are implemented.
 
 ## Quick start (Podman)
 
@@ -372,8 +372,7 @@ still better.
 
 ## Dependencies
 
-Phase 1 needs only `streamlit`, `plotly`, `numpy`, `pandas`, `pyyaml` (+ `pytest`). SciPy,
-OpenCV and Ultralytics will be added in the phases that need them.
+Runtime: `streamlit`, `plotly`, `numpy`, `pandas`, `pyyaml`, `scipy` (+ `pytest` for development).
 
 `requirements.lock` / `requirements-dev.lock` pin every package (including transitive ones),
 resolved in `python:3.12-slim-bookworm`. To update:

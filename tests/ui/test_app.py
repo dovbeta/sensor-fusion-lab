@@ -219,7 +219,7 @@ def page_links(at: AppTest) -> list[str]:
         ("app_pages/03_tracking.py",
          ["← Phase 2 — Sensor Simulation", "Phase 4 — Data Association →"]),
         ("app_pages/07_experiments.py",
-         ["← Phase 6 — Evaluation", "Phase 7 — RTSP and Computer Vision (not implemented yet) →"]),
+         ["← Phase 6 — Evaluation"]),  # last page: no "next" link
     ],
 )
 def test_previous_next_links(path, expected):

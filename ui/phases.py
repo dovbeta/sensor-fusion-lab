@@ -27,7 +27,6 @@ class Phase:
     outputs: list[str]
     implemented: bool = False
     requires: list[str] = field(default_factory=list)
-    later: bool = False
 
     @property
     def label(self) -> str:
@@ -101,22 +100,6 @@ PHASES: list[Phase] = [
         implemented=True,
         requires=["sensors"],
     ),
-    Phase(
-        "rtsp_cv", "7", "RTSP and Computer Vision",
-        "Consume recorded video / RTSP, detect objects with YOLO and convert detections into the "
-        "observation model via a calibrated camera adapter.",
-        ["video source", "detector settings", "camera calibration"],
-        ["camera observations in world coordinates"],
-        requires=["fusion"], later=True,
-    ),
-    Phase(
-        "external_data", "8", "External Dataset Integration",
-        "Import external datasets (e.g. the NATO C-UAS challenge data once available) through "
-        "dataset-specific adapters, after inspecting the real schema.",
-        ["dataset location", "adapter"],
-        ["observations and reference data in the internal model"],
-        requires=["fusion"], later=True,
-    ),
 ]
 
 PHASE_BY_KEY = {phase.key: phase for phase in PHASES}
@@ -170,7 +153,6 @@ def placeholder_page(phase: Phase) -> None:
     st.info(
         "This phase is **not implemented yet**. It will be built after the earlier phases are "
         "working, tested and approved."
-        + (" It is planned for a later stage of the project." if phase.later else "")
     )
     if missing:
         st.caption("Requires completed: " + ", ".join(p.label for p in missing))
