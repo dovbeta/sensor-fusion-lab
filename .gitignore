@@ -1,0 +1,18 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Generated experiment artifacts (persisted by the container volume)
+artifacts/*
+!artifacts/.gitkeep
+
+# Local secrets (RTSP URLs, credentials) - never commit these
+.env
+configs/local/
+.streamlit/secrets.toml
+
+# Local Claude Code tooling (preview launch config)
+.claude/

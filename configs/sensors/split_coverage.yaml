@@ -1,0 +1,15 @@
+# Each sensor watches only part of the area (tuned for the two_crossing scenario,
+# which spans roughly x 0..720 m, y 0..470 m). Objects outside a sensor's field
+# of view are not "missed" - they are simply not observable by it.
+sensors:
+  - id: west
+    rate_hz: 2.0
+    noise_std: [4.0, 4.0]
+    detection_probability: 0.9
+    field_of_view: [-100.0, 400.0, -100.0, 600.0]
+  - id: east
+    rate_hz: 2.0
+    time_offset_s: 0.25
+    noise_std: [4.0, 4.0]
+    detection_probability: 0.9
+    field_of_view: [300.0, 800.0, -100.0, 600.0]

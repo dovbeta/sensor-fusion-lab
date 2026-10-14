@@ -1,0 +1,13 @@
+# sensor-b claims 1 m accuracy but its real noise is 4 m.
+# Watch mean NEES (expected 2 for an honest sensor) and the error cloud.
+sensors:
+  - id: sensor-a
+    rate_hz: 2.0
+    noise_std: [5.0, 5.0]
+    detection_probability: 0.9
+  - id: sensor-b
+    rate_hz: 2.0
+    time_offset_s: 0.25
+    noise_std: [4.0, 4.0]
+    reported_std: [1.0, 1.0]
+    detection_probability: 0.9

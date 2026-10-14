@@ -1,0 +1,33 @@
+# Development override: source bind-mounted, Streamlit reloads on save,
+# pytest available.
+#   podman compose -f compose.yaml -f compose.dev.yaml up -d --build
+#   podman compose -f compose.yaml -f compose.dev.yaml run --rm app pytest
+services:
+  app:
+    build:
+      target: dev
+    image: localhost/sensor-fusion-lab:dev
+    environment:
+      # Do not write .pytest_cache into the read-only image directory.
+      PYTEST_ADDOPTS: "-p no:cacheprovider"
+    volumes:
+      - ./app.py:/app/app.py
+      - ./src:/app/src
+      - ./ui:/app/ui
+      - ./app_pages:/app/app_pages
+      - ./configs:/app/configs
+      - ./tests:/app/tests
+      - ./pyproject.toml:/app/pyproject.toml
+      - ./.streamlit:/app/.streamlit
+    # Polling: file-change events from Windows folders do not reach the
+    # Podman WSL VM, so Streamlit must poll to notice edits.
+    command:
+      - streamlit
+      - run
+      - app.py
+      - --server.address=0.0.0.0
+      - --server.port=8501
+      - --server.headless=true
+      - --server.runOnSave=true
+      - --server.fileWatcherType=poll
+      - --browser.gatherUsageStats=false

@@ -1,0 +1,7 @@
+# One well-behaved sensor: always detects, no false alarms, no delay.
+# The easiest possible input for the Phase 3 tracker.
+sensors:
+  - id: sensor-a
+    rate_hz: 1.0
+    noise_std: [3.0, 3.0]
+    detection_probability: 1.0

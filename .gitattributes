@@ -1,0 +1,2 @@
+# Store and check out text files with LF on every OS (container builds, CSV byte comparisons).
+* text=auto eol=lf

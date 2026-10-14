@@ -1,0 +1,9 @@
+# The simplest possible case: one object, constant velocity.
+name: single_cv
+seed: 1
+duration_s: 30.0
+dt_s: 1.0
+objects:
+  - id: obj-1
+    position: [0.0, 0.0]
+    velocity: [10.0, 0.0]

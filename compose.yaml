@@ -1,0 +1,28 @@
+# Production-like setup: code baked into the image, only experiment
+# artifacts persisted on the host.
+#   podman compose up -d --build
+# Development (live code reload, tests): add compose.dev.yaml, see README.
+name: sensor-fusion-lab
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Containerfile
+      target: runtime
+    image: localhost/sensor-fusion-lab:latest
+    ports:
+      # Host side bound to localhost only: not reachable from your network.
+      - "127.0.0.1:8501:8501"
+    environment:
+      SFL_ARTIFACTS_DIR: /app/artifacts
+    volumes:
+      # Experiment configs, ground truth, results: kept on the host in ./artifacts.
+      - ./artifacts:/app/artifacts
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped

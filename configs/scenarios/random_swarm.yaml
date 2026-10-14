@@ -1,0 +1,16 @@
+# Randomly generated scenario: the seed and the ranges below fully determine it.
+name: random_swarm
+seed: 2026
+duration_s: 120.0
+dt_s: 1.0
+random:
+  n_objects: 6
+  x_range: [0.0, 2000.0]
+  y_range: [0.0, 2000.0]
+  speed_range: [5.0, 25.0]
+  heading_range_deg: [0.0, 360.0]
+  maneuver_probability: 0.5
+  max_maneuvers: 2
+  allow_velocity_changes: true
+  allow_accelerations: true
+  max_acceleration: 0.5

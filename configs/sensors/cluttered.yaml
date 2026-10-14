@@ -1,0 +1,12 @@
+# A sensor drowning in false alarms (3 per scan on average) next to a clean one.
+sensors:
+  - id: noisy-radar
+    rate_hz: 2.0
+    noise_std: [6.0, 6.0]
+    detection_probability: 0.95
+    false_alarms_per_scan: 3.0
+    reports_track_ids: true
+  - id: clean-sensor
+    rate_hz: 0.5
+    noise_std: [3.0, 3.0]
+    detection_probability: 0.8

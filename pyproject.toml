@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sensor-fusion-lab"
+version = "0.2.0"
+description = "Interactive lab for learning multi-sensor tracking and data fusion on synthetic data."
+requires-python = ">=3.12"
+# Loose lower bounds for the library; exact, reproducible versions live in
+# requirements.lock / requirements-dev.lock.
+dependencies = [
+    "numpy>=2.0",
+    "pandas>=2.2",
+    "plotly>=6.0",
+    "pyyaml>=6.0",
+    "scipy>=1.13",
+    "streamlit>=1.40",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-ra"

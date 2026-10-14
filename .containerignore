@@ -1,0 +1,35 @@
+# Keep the build context small and free of local state and secrets.
+.git/
+.gitignore
+.venv/
+venv/
+**/__pycache__/
+**/*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.claude/
+.vscode/
+.idea/
+
+# Generated data: mounted at runtime, never baked into the image.
+artifacts/
+outputs/
+
+# Secrets and local config
+.env
+.env.*
+configs/local/
+.streamlit/secrets.toml
+
+# Container files themselves
+Containerfile
+Dockerfile
+compose*.yaml
+.containerignore
+.dockerignore
+
+docs/
+*.md
+!README.md

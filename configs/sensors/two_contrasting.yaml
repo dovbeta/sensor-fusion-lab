@@ -1,0 +1,20 @@
+# Two sensors with opposite strengths. Units: Hz, s, m.
+# sensor-a: fast but imprecise, almost no delay.
+# sensor-b: slow but precise, misses more, arrives late and with jitter.
+sensors:
+  - id: sensor-a
+    rate_hz: 5.0
+    time_offset_s: 0.0
+    noise_std: [8.0, 8.0]
+    detection_probability: 0.9
+    latency_s: 0.05
+    latency_jitter_s: 0.0
+    false_alarms_per_scan: 0.2
+  - id: sensor-b
+    rate_hz: 1.0
+    time_offset_s: 0.13
+    noise_std: [2.0, 2.0]
+    detection_probability: 0.75
+    latency_s: 0.4
+    latency_jitter_s: 0.2
+    false_alarms_per_scan: 0.1
