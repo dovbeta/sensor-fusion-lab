@@ -110,6 +110,27 @@ artifacts/experiments/20261014-161200-tracking-0a1b2c/     (parent_id = a sensor
   evaluation/per_object.csv, evaluation/per_track.csv
 ```
 
+## Production deployment (sfl.dovbeta.com)
+
+Runs on the shared dovbeta.com host next to other projects: one host-level Caddy terminates HTTPS and
+reverse-proxies `sfl.dovbeta.com` to the container on `127.0.0.1:8501`, behind HTTP basic auth.
+
+| File | Purpose |
+|---|---|
+| `infra/sfl.caddy` | Caddy site (HTTPS, security headers, basic auth via a server-only include) |
+| `infra/compose.prod.yaml` | override: `restart: always`, so `podman-restart.service` restores it after reboot |
+| `infra/setup-server.sh` | one-time: artifacts dir ownership, generates the basic-auth password |
+| `infra/deploy.sh` | pull, build (host network), restart, health check, sync Caddy site |
+
+Deploy an update (on the server, as root):
+
+```bash
+cd /opt/sensor-fusion-lab && infra/deploy.sh
+```
+
+Credentials are stored only on the server in `/root/sfl-credentials.txt` (plain) and
+`/etc/caddy/sfl-auth.conf` (bcrypt hash). Experiment data lives in `/opt/sensor-fusion-lab/artifacts`.
+
 ## Without containers (Windows PowerShell)
 
 ```powershell

@@ -1,0 +1,18 @@
+# Sensor Fusion Lab - https://sfl.dovbeta.com
+# Synced to /etc/caddy/conf.d/sfl.caddy by infra/deploy.sh.
+# Credentials live only on the server, in /etc/caddy/sfl-auth.conf (created by
+# infra/setup-server.sh; not matched by the conf.d/*.caddy import glob).
+sfl.dovbeta.com {
+	encode zstd gzip
+	import /etc/caddy/sfl-auth.conf
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "SAMEORIGIN"
+		Referrer-Policy "same-origin"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+	# Streamlit uses a websocket (/_stcore/stream); reverse_proxy handles the upgrade.
+	reverse_proxy 127.0.0.1:8501
+}

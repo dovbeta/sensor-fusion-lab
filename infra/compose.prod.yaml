@@ -1,0 +1,5 @@
+# Production override (used by infra/deploy.sh on the server):
+# podman-restart.service brings containers with restart policy "always" back after a reboot.
+services:
+  app:
+    restart: always
