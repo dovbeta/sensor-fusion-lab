@@ -38,6 +38,7 @@ COPY --chown=app:app ui ./ui
 COPY --chown=app:app app_pages ./app_pages
 COPY --chown=app:app configs ./configs
 COPY --chown=app:app app.py ./
+COPY --chown=app:app infra/healthcheck.py ./healthcheck.py
 
 USER app
 EXPOSE 8501
